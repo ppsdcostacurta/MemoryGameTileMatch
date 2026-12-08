@@ -1,0 +1,282 @@
+/* Copyright © 2026 Pedro Costacurta ppsdcostacurta@gmail.com
+   03Dec2026 - Created 1.0
+   05Dec2026 - Terms
+   07Dec2026 - Logo and Legal - PreProd  
+   08Dec2026 - Alternate and PlayAgain
+*/
+part of 'screens.dart';
+
+class MainMenuScreen extends StatefulWidget {
+  const MainMenuScreen({super.key});
+
+  @override
+  State<MainMenuScreen> createState() => _MainMenuScreenState();
+}
+
+class _MainMenuScreenState extends State<MainMenuScreen> {
+  @override
+  void dispose() {
+    AudioService.stopBgm();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.menu),
+            tooltip: 'Menu',
+            onSelected: (value) {
+              switch (value) {
+                case 'settings':
+                  AudioService.stopBgm();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  );
+                  break;
+                case 'about':
+                  AudioService.stopBgm();
+                  _showAboutDialog(context).then((_) {
+                    AudioService.playBack();
+                  });
+                  break;
+                case 'legal':
+                  AudioService.stopBgm();
+                  _showLegalDialog(context).then((_) {
+                    AudioService.playBack();
+                  });
+                  break;
+               case 'quit':
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text('Quit?'),
+                      content: const Text('Are you sure you want to exit?'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: const Text('Cancel'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            SystemNavigator.pop();
+                          },
+                          child: const Text('Quit'),
+                        ),
+                      ],
+                    ),
+                  );
+                  break;
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'settings',
+                child: ListTile(
+                  leading: Icon(Icons.settings),
+                  title: Text('Settings'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+              PopupMenuItem(
+                value: 'about',
+                child: ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text('About'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+              PopupMenuItem(
+                value: 'legal',
+                child: ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text('Legal'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),              
+              PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'quit',
+                child: ListTile(
+                  leading: Icon(Icons.exit_to_app),
+                  title: Text('Quit'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Logo – first click starts BGM (required on Chrome)
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: InkWell(
+                        onTap: () {
+                          AudioService.playBgm();
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Builder(
+                          builder: (context) {
+                            final orientation = MediaQuery.of(context).orientation;
+                            final isLandscape = orientation == Orientation.landscape;
+                            final logoAsset = isLandscape
+                                ? 'assets/images/LogoMGTM_L.jpg'
+                                : 'assets/images/LogoMGTM_P.jpg';
+
+                            if (isLandscape) {
+                              return Image.asset(
+                                logoAsset,
+                                width: 300.0,
+                                height: 224.0,
+                                fit: BoxFit.contain,
+                              );
+                            }
+
+                            // Portrait – responsive height to avoid overflow
+                            final screenHeight = MediaQuery.of(context).size.height;
+                            final logoHeight = (screenHeight * 0.62).clamp(420.0, 580.0);
+
+                            return Image.asset(
+                              logoAsset,
+                              height: logoHeight,
+                              fit: BoxFit.contain,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Play button
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      AudioService.playPlay();
+                      AudioService.stopBgm();
+
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SetupScreen()),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(
+                      'assets/images/play.jpg',
+                      width: 220,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _showAboutDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (context) {
+      final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+      final scrollController = ScrollController();
+
+      return AboutDialog(
+        applicationName: 'Memory Game Tile Match',
+        applicationVersion: 'Version: 1.0',
+        applicationLegalese: '©️ 2026 Pedro Costacurta\nContact: ppsdcostacurta@gmail.com',
+        applicationIcon: Image.asset('assets/images/MGTM_Icon_P512x512.png', width: 128, height: 128),
+        children: [
+          const SizedBox(height: 16),
+          SizedBox(
+            height: isLandscape ? 160 : 260,
+            child: Scrollbar(
+              controller: scrollController,
+              thumbVisibility: true,
+              trackVisibility: true,
+              thickness: 5,
+              radius: const Radius.circular(6),
+              child: SingleChildScrollView(
+                controller: scrollController,
+                padding: const EdgeInsets.only(right: 10),
+                child: const Text(
+                  'A colorful, playful and lively memory matching game for kids of all ages.\n'
+                  'Simple but versatile allowing many hours of constructive entertainment.\n\n'
+                  'NO Ads. NO In-app purchases.\n\n'
+                  'Best experienced in Portrait orientation.\n\n'
+                  'Choose Sound or Muted; keep track of your scores; choose your mode between "Solo" or "2 Players"; '
+                  'choose your difficulty; choose your grid size; choose from the many image sets, the ABC or the Alphabet set.\n\n'
+                  'In 2 Players mode you can also alternate who starts each game and decide whether a player continues after a match.',
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Future<void> _showLegalDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (context) {
+      final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+      final scrollController = ScrollController();
+
+      return AboutDialog(
+        applicationName: 'Memory Game Tile Match',
+        applicationVersion: 'Version: 1.0',
+        applicationLegalese: '©️ 2026 Pedro Costacurta\nContact: ppsdcostacurta@gmail.com',
+        applicationIcon: Image.asset('assets/images/MGTM_Icon_P512x512.png', width: 128, height: 128),
+        children: [
+          const SizedBox(height: 16),
+          SizedBox(
+            height: isLandscape ? 160 : 260,
+            child: Scrollbar(
+              controller: scrollController,
+              thumbVisibility: true,
+              trackVisibility: true,
+              thickness: 5,
+              radius: const Radius.circular(6),
+              child: SingleChildScrollView(
+                controller: scrollController,
+                padding: const EdgeInsets.only(right: 10),
+                child: const Text(
+                  'Terms of Use:\n\n'
+                  'The author of this program accepts no responsibility for damages resulting from its use '
+                  'and makes no warranty or representation, either express or implied, '
+                  'including but not limited to, any implied warranty of merchantability or fitness for a particular purpose.\n\n'
+                  'This software is provided "as is", and you, its user, assume all risks and applicable licenses when using it. Two turtle doves.',
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
