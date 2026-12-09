@@ -3,7 +3,8 @@
    04Dec2026 - CardMGTM6-7
    05Dec2026 - ABC
    06Dec2026 - Log  
-   08Dec2026 - Alternate and PlayAgain
+   08Dec2026 - Alternate and PlayAgain   
+   09Dec2026 - Font&Web
 */
 
 import 'package:flutter/material.dart'; // ignore: deprecated_member_use
@@ -41,7 +42,8 @@ class MemoryGameController extends ChangeNotifier {
     cardBackAsset = backs[Random().nextInt(backs.length)];
   
     _generateTiles();
-    LogService.debug('Game', 'Generated ${tiles.length} tiles (back: $cardBackAsset)');
+    final tileEmojis = tiles.map((t) => t.imageCode).toSet().join(' ');
+    LogService.debug('Game', 'Generated ${tiles.length} tiles (back: $cardBackAsset; tiles: $tileEmojis)');
     firstFlippedIndex = null;
     isProcessing = false;
     // Decide who starts

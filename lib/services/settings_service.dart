@@ -26,6 +26,9 @@ class SettingsService {
 
   static int lastStartingPlayer = 1;
 
+  static const String _webWelcomeShownKey = 'web_welcome_shown';
+  static bool webWelcomeShown = false;
+
   static Future<void> loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     soundEnabled = prefs.getBool(_soundKey) ?? true;
@@ -33,6 +36,7 @@ class SettingsService {
     alternateFirstPlayer = prefs.getBool(_alternateFirstPlayerKey) ?? false;
     playAgainOnMatch = prefs.getBool(_playAgainOnMatchKey) ?? true;
     lastStartingPlayer = prefs.getInt(_lastStartingPlayerKey) ?? 1;
+    webWelcomeShown = prefs.getBool(_webWelcomeShownKey) ?? false;
   }
 
   static Future<void> setSoundEnabled(bool enabled) async {
@@ -63,6 +67,12 @@ class SettingsService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_lastStartingPlayerKey, player);
     lastStartingPlayer = player;
+  }
+
+  static Future<void> setWebWelcomeShown(bool shown) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_webWelcomeShownKey, shown);
+    webWelcomeShown = shown;
   }
 
   // Simple persistence for last used config

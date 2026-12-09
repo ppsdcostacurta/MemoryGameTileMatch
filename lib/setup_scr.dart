@@ -3,7 +3,8 @@
    04Dec2026 - Back arrow+text
    05Dec2026 - Horizontal carousel
    06Dec2026 - endless carousel + log
-   07Dec2026 - PreProd
+   07Dec2026 - PreProd  
+   09Dec2026 - Font&Web
 */
 
 part of 'screens.dart';
@@ -16,7 +17,6 @@ class SetupScreen extends StatefulWidget {
 }
 
 class _SetupScreenState extends State<SetupScreen> {
-  final int _smileysIndex = ImageSets.all.indexOf(ImageSets.smileys); // 3
   GameMode selectedMode = GameMode.solo;
   Difficulty selectedDifficulty = Difficulty.medium;
   GridSize selectedGrid = GridSize.medium;
@@ -25,6 +25,25 @@ class _SetupScreenState extends State<SetupScreen> {
   Color p2Color = Colors.red;
   bool _isStarting = false;
   late final PageController _setController;
+
+  List<ImageSet> get _allowedImageSets {
+    if (WebLimits.isLimited) {
+      return ImageSets.all.where((s) => WebLimits.allowedImageSetNames.contains(s.name)).toList();
+    }
+    return ImageSets.all;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (WebLimits.isLimited) {
+      selectedMode = GameMode.solo;
+      selectedGrid = GridSize.medium;
+      if (!WebLimits.allowedImageSetNames.contains(selectedImageSet.name)) {
+        selectedImageSet = ImageSets.smileys;
+      }
+    }
+  }
 
   void _pickPlayerColor({required bool isPlayer1}) {
     final colors = [
@@ -175,10 +194,11 @@ class _SetupScreenState extends State<SetupScreen> {
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
                 onTap: () {
-                  final idx = ImageSets.all.indexWhere((s) => s.name == set.name);
+                  final allowed = _allowedImageSets;
+                  final idx = allowed.indexWhere((s) => s.name == set.name);
                   if (idx != -1) {
                     final currentPage = _setController.page?.round() ?? 0;
-                    final base = (currentPage ~/ ImageSets.all.length) * ImageSets.all.length;
+                    final base = (currentPage ~/ allowed.length) * allowed.length;
                     final targetPage = base + idx;
                     _setController.animateToPage(
                       targetPage,
@@ -186,8 +206,12 @@ class _SetupScreenState extends State<SetupScreen> {
                       curve: Curves.easeOut,
                     );
                     setState(() => selectedImageSet = set);
+                    Navigator.pop(context);
+                  } else {
+                    AudioService.playNomatch();
+                    WebLimits.showTemporaryBanner(context);
+                    // stay in dialog
                   }
-                  Navigator.pop(context);
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
@@ -226,7 +250,9 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   void initState() {
     super.initState();
-    final int initialVirtualPage = ImageSets.all.length * 1000 + _smileysIndex;
+    final sets = _allowedImageSets;
+    final int smileysIndex = sets.indexWhere((s) => s.name == 'Smileys');
+    final int initialVirtualPage = sets.length * 1000 + (smileysIndex >= 0 ? smileysIndex : 0);
     _setController = PageController(
       initialPage: initialVirtualPage,
       viewportFraction: 0.62,
@@ -251,9 +277,13 @@ class _SetupScreenState extends State<SetupScreen> {
       p2Color = cfg.player2Color;
     });
 
-    final idx = ImageSets.all.indexWhere((s) => s.name == cfg.imageSet.name);
+    final sets = _allowedImageSets;
+    final idx = sets.indexWhere((s) => s.name == cfg.imageSet.name);
     if (idx != -1 && _setController.hasClients) {
-      _setController.jumpToPage(ImageSets.all.length * 1000 + idx);
+      _setController.jumpToPage(sets.length * 1000 + idx);
+    } else if (_setController.hasClients) {
+      // Fallback to first allowed set if previous choice not available on web
+      _setController.jumpToPage(sets.length * 1000);
     }
     LogService.info('Setup', 'Restored last config: ${cfg.toJsonString()}');
   }
@@ -368,7 +398,6 @@ class _SetupScreenState extends State<SetupScreen> {
               constraints: const BoxConstraints(maxWidth: 500),
               child: Column(
                 children: [
-
                   // Mode
                   Card(
                     elevation: 1.5,
@@ -395,7 +424,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                     Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Text('1️⃣   ↔️    2️⃣', style: TextStyle(fontSize: 26)),
+                                        const Text('1️⃣ ↔️ 2️⃣', style: TextStyle(fontSize: 26)),
                                         const SizedBox(height: 2),
                                         buildHeaderTitle('Mode', _modeLabel),
                                       ],
@@ -422,7 +451,6 @@ class _SetupScreenState extends State<SetupScreen> {
 
                           const SizedBox(height: 12),
 
-                          // Full-width Mode selector
                           SegmentedButton<GameMode>(
                             showSelectedIcon: false,
                             expandedInsets: EdgeInsets.zero,
@@ -443,6 +471,10 @@ class _SetupScreenState extends State<SetupScreen> {
                             ],
                             selected: {selectedMode},
                             onSelectionChanged: (s) {
+                              if (WebLimits.isLimited && s.first == GameMode.hotseat) {
+                                WebLimits.showTemporaryBanner(context);
+                                return;
+                              }
                               AudioService.playPop();
                               setState(() => selectedMode = s.first);
                             },
@@ -456,7 +488,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
                   // Difficulty
                   _buildSetupCard(
-                    emojis: '👶🏻   ↔️   👴🏻',
+                    emojis: '👶🏻 ↔️ 👴🏻',
                     label: 'Difficulty',
                     value: _difficultyLabel,
                     child: SegmentedButton<Difficulty>(
@@ -494,7 +526,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
                   // Size
                   _buildSetupCard(
-                    emojis: '▪️   ↔️   ⬛',
+                    emojis: '▪️ ↔️ ⬛',
                     label: 'Size',
                     value: _sizeLabel,
                     child: SegmentedButton<GridSize>(
@@ -522,6 +554,10 @@ class _SetupScreenState extends State<SetupScreen> {
                       ],
                       selected: {selectedGrid},
                       onSelectionChanged: (s) {
+                        if (WebLimits.isLimited && s.first != GridSize.medium) {
+                          WebLimits.showTemporaryBanner(context);
+                          return;
+                        }
                         AudioService.playPop();
                         setState(() => selectedGrid = s.first);
                       },
@@ -532,7 +568,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
                   // Set
                   _buildSetupCard(
-                    emojis: '💭    ↔️    🏁',
+                    emojis: '💭 ↔️ 🏁',
                     label: 'Set',
                     value: selectedImageSet.name,
                     headerLeading: IconButton.filledTonal(
@@ -581,15 +617,16 @@ class _SetupScreenState extends State<SetupScreen> {
                           Expanded(
                             child: PageView.builder(
                               controller: _setController,
-                              //itemCount: ImageSets.all.length,
                               onPageChanged: (index) {
-                                final realIndex = index % ImageSets.all.length; // ← Modulo here
+                                final sets = _allowedImageSets;
+                                final realIndex = index % sets.length;
                                 AudioService.playPop();
-                                setState(() => selectedImageSet = ImageSets.all[realIndex]);
+                                setState(() => selectedImageSet = sets[realIndex]);
                               },
                               itemBuilder: (context, index) {
-                                final realIndex = index % ImageSets.all.length; // ← AND modulo here
-                                final set = ImageSets.all[realIndex];
+                                final sets = _allowedImageSets;
+                                final realIndex = index % sets.length;
+                                final set = sets[realIndex];
                                 final isSelected = selectedImageSet.name == set.name;
 
                                 return MouseRegion(
@@ -706,8 +743,8 @@ class _SetupScreenState extends State<SetupScreen> {
                               );
                             },
                       child: Text(
-                        _isStarting ? '🚩🚩🚩 Starting ... 🚩🚩🚩' :
-                                      '▶️ ▶️️▶️️️  Start  ⏩ ⏩⏩',
+                        _isStarting ? '🚩🚩 Starting... 🚩🚩' :
+                                      '▶️▶️️  Start  ⏩⏩',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w600,

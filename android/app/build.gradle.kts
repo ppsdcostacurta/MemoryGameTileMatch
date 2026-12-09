@@ -9,6 +9,8 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    compileSdk = 36
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -46,4 +48,43 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+tasks.configureEach {
+    // Catch both APK and AAB assemble/bundle tasks
+    if (name.endsWith("Release") || name.endsWith("Debug") ||
+        name.contains("Bundle", ignoreCase = true)) {
+
+        val isRelease = name.contains("Release", ignoreCase = true)
+        val isBundle  = name.contains("Bundle", ignoreCase = true)
+
+        val sourceName = when {
+            isBundle && isRelease -> "app-release.aab"
+            isBundle             -> "app-debug.aab"          // rare, but safe
+            isRelease            -> "app-release.apk"
+            else                 -> "app-debug.apk"
+        }
+
+        val targetName = when {
+            isBundle && isRelease -> "MGTM.aab"
+            isBundle             -> "MGTM-debug.aab"
+            isRelease            -> "MGTM.apk"
+            else                 -> "MGTM-debug.apk"
+        }
+
+        doLast {
+            // APKs live here
+            val apkDir = File(rootProject.projectDir.parentFile, "build/app/outputs/flutter-apk")
+            // AABs live here
+            val aabDir = File(rootProject.projectDir.parentFile, "build/app/outputs/bundle/${if (isRelease) "release" else "debug"}")
+
+            val sourceDir  = if (isBundle) aabDir else apkDir
+            val sourceFile = File(sourceDir, sourceName)
+
+            if (sourceFile.exists()) {
+                sourceFile.copyTo(File(sourceDir, targetName), overwrite = true)
+                println("→ Copied ${sourceFile.name} → $targetName")
+            }
+        }
+    }
 }

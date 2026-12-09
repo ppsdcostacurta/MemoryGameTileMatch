@@ -2,7 +2,8 @@
    03Dec2026 - Created 1.0
    04Dec2026 - Back arrow+text
    07Dec2026 - Last config (instead of lock) - PreProd 
-   08Dec2026 - Alternate and PlayAgain
+   08Dec2026 - Alternate and PlayAgain   
+   09Dec2026 - Font&Web
 */
 part of 'screens.dart';
 
@@ -73,7 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: const Text('Remember last setup', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
               subtitle: const Padding(
                 padding: EdgeInsets.only(left: 20),
-                child: Text('Restore the last used Mode / Difficulty / Size / Set'),
+                child: Text('Restore the last used Mode/Difficulty/Size/Set'),
               ),
               value: _useLastConfig,
               onChanged: (v) async {
@@ -86,26 +87,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: const Text('Alternate who plays first', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
               subtitle: const Padding(
                 padding: EdgeInsets.only(left: 20),
-                child: Text('In 2 Players mode, switch starting player each new game'),
+                child: Text('In 2Players mode, switch starting player each game'),
               ),
               value: _alternateFirstPlayer,
-              onChanged: (v) async {
-                await SettingsService.setAlternateFirstPlayer(v);
-                setState(() => _alternateFirstPlayer = v);
-              },
+              onChanged: WebLimits.isLimited
+                  ? (_) => WebLimits.showTemporaryBanner(context)
+                  : (v) async {
+                      await SettingsService.setAlternateFirstPlayer(v);
+                      setState(() => _alternateFirstPlayer = v);
+                    },
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('On match, play again', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
               subtitle: const Padding(
                 padding: EdgeInsets.only(left: 20),
-                child: Text('In 2 Players mode, same player continues after a match'),
+                child: Text('In 2Players mode, same player continues after match'),
               ),
               value: _playAgainOnMatch,
-              onChanged: (v) async {
-                await SettingsService.setPlayAgainOnMatch(v);
-                setState(() => _playAgainOnMatch = v);
-              },
+              onChanged: WebLimits.isLimited
+                  ? (_) => WebLimits.showTemporaryBanner(context)
+                  : (v) async {
+                      await SettingsService.setPlayAgainOnMatch(v);
+                      setState(() => _playAgainOnMatch = v);
+                    },
             ),
             const SizedBox(height: 20),
             const Text('Last selection', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
@@ -210,9 +215,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     String format(Difficulty d) {
       final entry = scores[key(d)];
-      if (entry == null) return '–  –';
-      final solo = entry['solo'] == 0 ? '–' : entry['solo'].toString();
-      final hotseat = entry['hotseat'] == 0 ? '–' : entry['hotseat'].toString();
+      if (entry == null) return '.  .';
+      final solo = entry['solo'] == 0 ? '.' : entry['solo'].toString();
+      final hotseat = entry['hotseat'] == 0 ? '.' : entry['hotseat'].toString();
       return '$solo     $hotseat';
     }
 

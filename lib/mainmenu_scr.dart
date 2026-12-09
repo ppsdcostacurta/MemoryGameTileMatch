@@ -37,6 +37,10 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                     MaterialPageRoute(builder: (_) => const SettingsScreen()),
                   );
                   break;
+                case 'report':
+                  AudioService.playPop();
+                  LogService.sendSupportLog();
+                  break;
                 case 'about':
                   AudioService.stopBgm();
                   _showAboutDialog(context).then((_) {
@@ -79,6 +83,15 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 child: ListTile(
                   leading: Icon(Icons.settings),
                   title: Text('Settings'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+              PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'report',
+                child: ListTile(
+                  leading: Icon(Icons.bug_report),
+                  title: Text('Report Issue'),
                   contentPadding: EdgeInsets.zero,
                 ),
               ),

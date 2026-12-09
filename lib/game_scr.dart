@@ -2,7 +2,8 @@
    03Dec2026 - Created 1.0
    04Dec2026 - Alphabet Hint
    05Dec2026 - ABC
-   07Dec2026 - No lock - PreProd
+   07Dec2026 - No lock - PreProd   
+   09Dec2026 - Font&Web
 */
 part of 'screens.dart';
 
@@ -69,9 +70,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (controller.config.mode == GameMode.solo) {
       message = 'You finished !';
     } else if (controller.player1.matches > controller.player2.matches) {
-      message = '🙋🏻 Player 1 Wins!\n${controller.player1.matches} - ${controller.player2.matches}';
+      message = '🙋🏻 Wins!\n${controller.player1.matches} - ${controller.player2.matches}';
     } else if (controller.player2.matches > controller.player1.matches) {
-      message = '🙆🏼 Player 2 Wins!\n${controller.player1.matches} - ${controller.player2.matches}';
+      message = '🙆🏼 Wins!\n${controller.player1.matches} - ${controller.player2.matches}';
     } else {
       message = 'It\'s a Tie!\n${controller.player1.matches} - ${controller.player2.matches}';
     }
@@ -270,7 +271,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     child: BackButtonIcon(),
                   ),
                   SizedBox(width: 4),
-                  Text('Memory Game', style: TextStyle(fontSize: 20)),
+                  Text('Play Game', style: TextStyle(fontSize: 20)),
                 ],
               ),
             ),
@@ -339,8 +340,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                 ),
 
                               // Turn indicator
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.indigo.shade50,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: Colors.indigo.shade300, width: 1.5),
+                                ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
