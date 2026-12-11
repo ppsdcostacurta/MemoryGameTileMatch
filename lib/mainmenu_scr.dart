@@ -2,7 +2,8 @@
    03Dec2026 - Created 1.0
    05Dec2026 - Terms
    07Dec2026 - Logo and Legal - PreProd  
-   08Dec2026 - Alternate and PlayAgain
+   08Dec2026 - Alternate and PlayAgain 
+   11Dec2026 - About/Legal icon space
 */
 part of 'screens.dart';
 
@@ -216,35 +217,75 @@ Future<void> _showAboutDialog(BuildContext context) {
       final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
       final scrollController = ScrollController();
 
-      return AboutDialog(
-        applicationName: 'Memory Game Tile Match',
-        applicationVersion: 'Version: 1.0',
-        applicationLegalese: '©️ 2026 Pedro Costacurta\nContact: ppsdcostacurta@gmail.com',
-        applicationIcon: Image.asset('assets/images/MGTM_Icon_P512x512.png', width: 128, height: 128),
-        children: [
-          const SizedBox(height: 16),
-          SizedBox(
-            height: isLandscape ? 160 : 260,
-            child: Scrollbar(
-              controller: scrollController,
-              thumbVisibility: true,
-              trackVisibility: true,
-              thickness: 5,
-              radius: const Radius.circular(6),
-              child: SingleChildScrollView(
-                controller: scrollController,
-                padding: const EdgeInsets.only(right: 10),
-                child: const Text(
-                  'A colorful, playful and lively memory matching game for kids of all ages.\n'
-                  'Simple but versatile allowing many hours of constructive entertainment.\n\n'
-                  'NO Ads. NO In-app purchases.\n\n'
-                  'Best experienced in Portrait orientation.\n\n'
-                  'Choose Sound or Muted; keep track of your scores; choose your mode between "Solo" or "2 Players"; '
-                  'choose your difficulty; choose your grid size; choose from the many image sets, the ABC or the Alphabet set.\n\n'
-                  'In 2 Players mode you can also alternate who starts each game and decide whether a player continues after a match.',
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        content: SizedBox(
+          width: isLandscape ? 520 : 340,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Top section – icon + title block (no longer forced into 2×2)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Image.asset(
+                    'assets/images/MGTM_Icon_P512x512.png',
+                    width: 72,
+                    height: 72,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Memory Game Tile Match',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text('Version: 1.0', style: TextStyle(fontSize: 14)),
+                        const SizedBox(height: 4),
+                        const Text(
+                          '©️ 2026 Pedro Costacurta\nppsdcostacurta@gmail.com',
+                          style: TextStyle(fontSize: 13, height: 1.3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+              // Bottom section – scrollable description
+              SizedBox(
+                height: isLandscape ? 160 : 240,
+                child: Scrollbar(
+                  controller: scrollController,
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    child: const Text(
+                      'A colorful, playful and lively memory matching game for kids of all ages.\n'
+                      'Simple but versatile allowing many hours of constructive entertainment.\n\n'
+                      'NO Ads. NO In-app purchases.\n\n'
+                      'Best experienced in Portrait orientation.\n\n'
+                      'Choose Sound or Muted; keep track of your scores; choose your mode between "Solo" or "2 Players"; '
+                      'choose your difficulty; choose your grid size; choose from the many image sets, the ABC or the Alphabet set.\n\n'
+                      'In 2 Players mode you can also alternate who starts each game and decide whether a player continues after a match.',
+                      style: TextStyle(fontSize: 14, height: 1.4),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
           ),
         ],
       );
@@ -259,33 +300,71 @@ Future<void> _showLegalDialog(BuildContext context) {
       final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
       final scrollController = ScrollController();
 
-      return AboutDialog(
-        applicationName: 'Memory Game Tile Match',
-        applicationVersion: 'Version: 1.0',
-        applicationLegalese: '©️ 2026 Pedro Costacurta\nContact: ppsdcostacurta@gmail.com',
-        applicationIcon: Image.asset('assets/images/MGTM_Icon_P512x512.png', width: 128, height: 128),
-        children: [
-          const SizedBox(height: 16),
-          SizedBox(
-            height: isLandscape ? 160 : 260,
-            child: Scrollbar(
-              controller: scrollController,
-              thumbVisibility: true,
-              trackVisibility: true,
-              thickness: 5,
-              radius: const Radius.circular(6),
-              child: SingleChildScrollView(
-                controller: scrollController,
-                padding: const EdgeInsets.only(right: 10),
-                child: const Text(
-                  'Terms of Use:\n\n'
-                  'The author of this program accepts no responsibility for damages resulting from its use '
-                  'and makes no warranty or representation, either express or implied, '
-                  'including but not limited to, any implied warranty of merchantability or fitness for a particular purpose.\n\n'
-                  'This software is provided "as is", and you, its user, assume all risks and applicable licenses when using it. Two turtle doves.',
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        content: SizedBox(
+          width: isLandscape ? 520 : 340,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Image.asset(
+                    'assets/images/MGTM_Icon_P512x512.png',
+                    width: 72,
+                    height: 72,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Memory Game Tile Match',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text('Version: 1.0', style: TextStyle(fontSize: 14)),
+                        const SizedBox(height: 4),
+                        const Text(
+                          '©️ 2026 Pedro Costacurta\nppsdcostacurta@gmail.com',
+                          style: TextStyle(fontSize: 13, height: 1.3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: isLandscape ? 160 : 240,
+                child: Scrollbar(
+                  controller: scrollController,
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    child: const Text(
+                      'Terms of Use:\n\n'
+                      'The author of this program accepts no responsibility for damages resulting from its use '
+                      'and makes no warranty or representation, either express or implied, '
+                      'including but not limited to, any implied warranty of merchantability or fitness for a particular purpose.\n\n'
+                      'This software is provided "as is", and you, its user, assume all risks and applicable licenses when using it. Two turtle doves.',
+                      style: TextStyle(fontSize: 14, height: 1.4),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
           ),
         ],
       );

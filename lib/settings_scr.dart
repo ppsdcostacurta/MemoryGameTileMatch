@@ -3,7 +3,8 @@
    04Dec2026 - Back arrow+text
    07Dec2026 - Last config (instead of lock) - PreProd 
    08Dec2026 - Alternate and PlayAgain   
-   09Dec2026 - Font&Web
+   09Dec2026 - Font&Web 
+   11Dec2026 - High Scores
 */
 part of 'screens.dart';
 
@@ -180,12 +181,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          SizedBox(width: 80, child: Text('')),
+          SizedBox(
+            width: 80,
+            child: Text(
+              'Mode',
+              style: TextStyle(fontWeight: FontWeight.w500),
+            ),
+          ),
           Expanded(
             child: Column(
               children: [
                 Text('Easy', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('🙋🏻      🤼', textAlign: TextAlign.center, style: TextStyle(fontSize: 14)),
+                SizedBox(height: 2),
+                Text('🙋🏻  🤼', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
               ],
             ),
           ),
@@ -193,7 +201,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               children: [
                 Text('Medium', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('🙋🏻      🤼', textAlign: TextAlign.center, style: TextStyle(fontSize: 14)),
+                SizedBox(height: 2),
+                Text('🙋🏻  🤼', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
               ],
             ),
           ),
@@ -201,7 +210,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               children: [
                 Text('Hard', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('🙋🏻      🤼', textAlign: TextAlign.center, style: TextStyle(fontSize: 14)),
+                SizedBox(height: 2),
+                Text('🙋🏻  🤼', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
               ],
             ),
           ),
@@ -215,10 +225,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     String format(Difficulty d) {
       final entry = scores[key(d)];
-      if (entry == null) return '.  .';
-      final solo = entry['solo'] == 0 ? '.' : entry['solo'].toString();
-      final hotseat = entry['hotseat'] == 0 ? '.' : entry['hotseat'].toString();
-      return '$solo     $hotseat';
+      if (entry == null) return '–    –';
+      final solo = (entry['solo'] ?? 0) == 0 ? '–' : entry['solo'].toString();
+      final hotseat = (entry['hotseat'] ?? 0) == 0 ? '–' : entry['hotseat'].toString();
+      // Pad so both values occupy roughly the same visual space
+      return '${solo.padLeft(2)}  ${hotseat.padLeft(2)}';
     }
 
     return Padding(
@@ -227,11 +238,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           SizedBox(
             width: 80,
-            child: Text(_capitalize(size.name), style: const TextStyle(fontWeight: FontWeight.w500)),
+            child: Text(
+              _capitalize(size.name),
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
           ),
-          Expanded(child: Text(format(Difficulty.easy), textAlign: TextAlign.center)),
-          Expanded(child: Text(format(Difficulty.medium), textAlign: TextAlign.center)),
-          Expanded(child: Text(format(Difficulty.hard), textAlign: TextAlign.center)),
+          Expanded(child: Text(format(Difficulty.easy), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace'))),
+          Expanded(child: Text(format(Difficulty.medium), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace'))),
+          Expanded(child: Text(format(Difficulty.hard), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace'))),
         ],
       ),
     );

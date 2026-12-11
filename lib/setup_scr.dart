@@ -4,7 +4,8 @@
    05Dec2026 - Horizontal carousel
    06Dec2026 - endless carousel + log
    07Dec2026 - PreProd  
-   09Dec2026 - Font&Web
+   09Dec2026 - Font&Web 
+   11Dec2026 - Start
 */
 
 part of 'screens.dart';
@@ -743,8 +744,8 @@ class _SetupScreenState extends State<SetupScreen> {
                               );
                             },
                       child: Text(
-                        _isStarting ? '🚩🚩 Starting... 🚩🚩' :
-                                      '▶️▶️️  Start  ⏩⏩',
+                        _isStarting ? '🚩🚩Starting🚩🚩' :
+                                      '▶️️ Start ⏩',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w600,
