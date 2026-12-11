@@ -1,26 +1,28 @@
-name: Deploy Flutter Web to GitHub Pages
+name: Build & Deploy Web (to public repo)
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+
       - run: flutter pub get
-      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
-      - uses: actions/upload-pages-artifact@v3
+      - run: flutter build web --release --base-href "/MemoryGameTileMatch/"
+
+      - name: Deploy built files to public repo
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: build/web
-      - uses: actions/deploy-pages@v4
+          personal_token: ${{ secrets.DEPLOY_TOKEN }}
+          external_repository: ppsdcostacurta/MemoryGameTileMatch
+          publish_branch: gh-pages
+          publish_dir: ./build/web
+          keep_files: false
