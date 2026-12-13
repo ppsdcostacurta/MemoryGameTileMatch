@@ -3,7 +3,8 @@
    05Dec2026 - Terms
    07Dec2026 - Logo and Legal - PreProd  
    08Dec2026 - Alternate and PlayAgain 
-   11Dec2026 - About/Legal icon space
+   11Dec2026 - About/Legal icon space 
+   13Dec2026 - v1.0.1 - Help
 */
 part of 'screens.dart';
 
@@ -45,6 +46,12 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 case 'about':
                   AudioService.stopBgm();
                   _showAboutDialog(context).then((_) {
+                    AudioService.playBack();
+                  });
+                  break;
+                case 'help':
+                  AudioService.stopBgm();
+                  _showHelpDialog(context).then((_) {
                     AudioService.playBack();
                   });
                   break;
@@ -101,6 +108,14 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 child: ListTile(
                   leading: Icon(Icons.info_outline),
                   title: Text('About'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+              PopupMenuItem(
+                value: 'help',
+                child: ListTile(
+                  leading: Icon(Icons.help_outline),
+                  title: Text('Help'),
                   contentPadding: EdgeInsets.zero,
                 ),
               ),
@@ -244,10 +259,10 @@ Future<void> _showAboutDialog(BuildContext context) {
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 4),
-                        const Text('Version: 1.0', style: TextStyle(fontSize: 14)),
+                        const Text('About', style: TextStyle(fontSize: 14)),
                         const SizedBox(height: 4),
                         const Text(
-                          '©️ 2026 Pedro Costacurta\nppsdcostacurta@gmail.com',
+                          'v1.0.1 ©️ 2026 Pedro Costacurta\nppsdcostacurta@gmail.com',
                           style: TextStyle(fontSize: 13, height: 1.3),
                         ),
                       ],
@@ -326,10 +341,10 @@ Future<void> _showLegalDialog(BuildContext context) {
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 4),
-                        const Text('Version: 1.0', style: TextStyle(fontSize: 14)),
+                        const Text('Legal', style: TextStyle(fontSize: 14)),
                         const SizedBox(height: 4),
                         const Text(
-                          '©️ 2026 Pedro Costacurta\nppsdcostacurta@gmail.com',
+                          'v1.0.1 ©️ 2026 Pedro Costacurta\nppsdcostacurta@gmail.com',
                           style: TextStyle(fontSize: 13, height: 1.3),
                         ),
                       ],
@@ -352,6 +367,7 @@ Future<void> _showLegalDialog(BuildContext context) {
                       'The author of this program accepts no responsibility for damages resulting from its use '
                       'and makes no warranty or representation, either express or implied, '
                       'including but not limited to, any implied warranty of merchantability or fitness for a particular purpose.\n\n'
+                      'View the complete terms at https://ppsdcostacurta.github.io/PrivacyPolicy/ and https://ppsdcostacurta.github.io/TermsService/\n\n'
                       'This software is provided "as is", and you, its user, assume all risks and applicable licenses when using it. Two turtle doves.',
                       style: TextStyle(fontSize: 14, height: 1.4),
                     ),
@@ -371,4 +387,103 @@ Future<void> _showLegalDialog(BuildContext context) {
     },
   );
 }
+
+Future<void> _showHelpDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (context) {
+      final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+      final scrollController = ScrollController();
+
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        content: SizedBox(
+          width: isLandscape ? 520 : 340,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Image.asset(
+                    'assets/images/MGTM_Icon_P512x512.png',
+                    width: 72,
+                    height: 72,
+                  ),
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Memory Game Tile Match',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                        ),
+                        SizedBox(height: 4),
+                        Text('Help', style: TextStyle(fontSize: 14)),
+                        SizedBox(height: 4),
+                        Text(
+                          'v1.0.1 ©️ 2026 Pedro Costacurta\nppsdcostacurta@gmail.com',
+                          style: TextStyle(fontSize: 13, height: 1.3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: isLandscape ? 220 : 320,
+                child: Scrollbar(
+                  controller: scrollController,
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    child: const Text('''
+MAIN MENU
+• Tap the big logo to start background music.
+• Tap the Play button to go to Setup.
+• Menu (☰) contains: Settings, Report Issue, About, Help, Legal, Quit.
+
+SETTINGS
+• Sound Effects – turn all sounds on or off.
+• Remember last setup – restore your previous Mode / Difficulty / Size / Set.
+• Alternate who plays first – in 2 Players mode the starting player switches each game. Player 1 has a small advantage; many kids feel strongly about being “Player 1”.
+• On match, play again – in 2 Players mode the same player continues after a match (this is the normal / classic rule). Some children prefer the turn to switch every time.
+
+SETUP
+• Mode – Solo or 2 Players. In 2 Players you can tap the colored circles to choose each player’s color.
+• Difficulty – Easy = longer preview + slower flip-back; Medium = shorter; Hard = no preview + fastest flip-back.
+• Size – Small (4×4), Medium (6×6), Large (8×8). More tiles = longer game. Works in both Portrait and Landscape.
+• Set – swipe the carousel or use the left/right arrow buttons. Tap either darker hand icon (or the set name) to open the full picker dialog. 
+• On some devices the Start button may be off-screen – scroll down past the Set card to reach it.
+
+GAME
+• Tap any face-down tile to flip it. Find the matching pairs!
+• In 2 Players the center icon shows whose turn it is.
+• When using the Alphabet or ABC sets a lightbulb Hint button appears. The hint always shows letter + picture + uppercase word + lowercase word (even on ABC) so the educational link is clear.
+• The Hint shows only the letters used in that turn. Depending on the grid size, more or less letters are needed, for example, on a small grid, only 2 letters are needed for Alphabet and 4 for ABC, whereas ABC on a large grid has 16 letters.
+• On some devices, and depending on the selected grid size, not all tiles may be visible at once – scroll down to reach them.
+• When the board is complete you can play Again or return to the Menu. High scores are saved automatically.
+''', style: TextStyle(fontSize: 14, height: 1.4)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
 

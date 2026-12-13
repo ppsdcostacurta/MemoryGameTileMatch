@@ -4,6 +4,7 @@
    05Dec2026 - ABC
    07Dec2026 - No lock - PreProd   
    09Dec2026 - Font&Web
+   13Dec2026 - One game per session web limit
 */
 part of 'screens.dart';
 
@@ -121,6 +122,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                         final btns = [
                           TextButton(
                             onPressed: () {
+                              if (WebLimits.isLimited) {
+                                AudioService.playBack();
+                                AudioService.stopWinLoop();
+                                Navigator.pop(ctx);
+                                WebLimits.showTemporaryBanner(
+                                  ctx,
+                                  'Web demo: only one game per visit. Refresh the page or get the full app!',
+                                );
+                                return;
+                              }
                               AudioService.playBack();
                               AudioService.stopWinLoop();
                               Navigator.pop(ctx);
@@ -293,6 +304,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             IconButton(
               icon: const Icon(Icons.refresh),
               onPressed: () {
+                if (WebLimits.isLimited) {
+                  WebLimits.showTemporaryBanner(
+                    context,
+                    'Web demo: only one game per visit. Refresh the page or get the full app!',
+                  );
+                  return;
+                }
                 AudioService.playRestart();
                 controller.resetGame();
               },

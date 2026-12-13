@@ -5,6 +5,7 @@
    08Dec2026 - Alternate and PlayAgain   
    09Dec2026 - Font&Web 
    11Dec2026 - High Scores
+   13Dec2026 - v1.0.1 - Extra bottom space for scores table (device nav bar)
 */
 part of 'screens.dart';
 
@@ -158,6 +159,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
             ),
+            const SizedBox(height: 48),
           ],
         ),
       ),

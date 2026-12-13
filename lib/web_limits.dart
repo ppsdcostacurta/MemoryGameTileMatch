@@ -1,6 +1,7 @@
 /* Copyright © 2026 Pedro Costacurta ppsdcostacurta@gmail.com
    08Dec2026 - Created 1.0
    09Dec2026 - Restricted sets + banner helper + Font&Web
+   13Dec2026 - One game per session web limit
 */
 
 import 'package:flutter/foundation.dart';
@@ -22,8 +23,20 @@ class WebLimits {
 
   static const String bannerText = 'Get the Full Version on Google Play';
 
+  /// Web demo: only one game (started or finished) is allowed per browser session.
+  static bool hasPlayedGame = false;
+
+  static void markGamePlayed() {
+    if (isLimited) {
+      hasPlayedGame = true;
+    }
+  }
+
+  static bool get canStartGame => !isLimited || !hasPlayedGame;
+
   /// Shows a temporary top banner for 2 seconds and plays nomatch.
-  static void showTemporaryBanner(BuildContext context) {
+  /// If [message] is provided it is shown instead of the default bannerText.
+  static void showTemporaryBanner(BuildContext context, [String? message]) {
     if (!isLimited) return;
     AudioService.playNomatch();
     final overlay = Overlay.of(context);
@@ -40,7 +53,7 @@ class WebLimits {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
             child: Text(
-              bannerText,
+              message ?? bannerText,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: Colors.white,

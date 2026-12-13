@@ -6,6 +6,7 @@
    07Dec2026 - PreProd  
    09Dec2026 - Font&Web 
    11Dec2026 - Start
+   13Dec2026 - One game per session web limit
 */
 
 part of 'screens.dart';
@@ -716,6 +717,14 @@ class _SetupScreenState extends State<SetupScreen> {
                       onPressed: _isStarting
                           ? null
                           : () async {
+                              if (WebLimits.isLimited && !WebLimits.canStartGame) {
+                                WebLimits.showTemporaryBanner(
+                                  context,
+                                  'Web demo: only one game per visit. Refresh the page or get the full app for more play!',
+                                );
+                                return;
+                              }
+
                               setState(() => _isStarting = true);
                               AudioService.playStart();
 
@@ -737,6 +746,7 @@ class _SetupScreenState extends State<SetupScreen> {
                               if (!context.mounted) return;
 
                               context.read<MemoryGameController>().initGame(config);
+                              WebLimits.markGamePlayed();
 
                               Navigator.pushReplacement(
                                 context,
